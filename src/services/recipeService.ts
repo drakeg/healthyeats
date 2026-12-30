@@ -1,8 +1,4 @@
-import { createClient } from '@supabase/supabase-js';
-
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
-const supabase = createClient(supabaseUrl, supabaseAnonKey);
+import { api, q } from "@/starter/client";
 
 interface Recipe {
   title: string;
@@ -10,104 +6,61 @@ interface Recipe {
   instructions: string[];
 }
 
-interface NutritionData {
-  original: {
-    calories: number;
-    protein: number;
-    carbs: number;
-    fat: number;
-    fiber: number;
-    sugar: number;
-    sodium: number;
-    cholesterol: number;
-    vitaminC: number;
-    calcium: number;
-    iron: number;
-    potassium: number;
-  };
-  modified: {
-    calories: number;
-    protein: number;
-    carbs: number;
-    fat: number;
-    fiber: number;
-    sugar: number;
-    sodium: number;
-    cholesterol: number;
-    vitaminC: number;
-    calcium: number;
-    iron: number;
-    potassium: number;
-  };
+interface Nutrition {
+  calories: number;
+  protein: number;
+  carbs: number;
+  fat: number;
+  fiber: number;
+  sugar: number;
+  sodium: number;
+  cholesterol: number;
+  vitaminC: number;
+  calcium: number;
+  iron: number;
+  potassium: number;
 }
 
+interface NutritionData {
+  original: Nutrition;
+  modified: Nutrition;
+}
+
+export interface SavedRecipe {
+  id: string;
+  title: string;
+  original_ingredients: string[];
+  original_instructions: string[];
+  modified_ingredients: string[];
+  modified_instructions: string[];
+  nutrition_data: NutritionData;
+  created_at: string;
+}
+
+// The database only ever shows or changes the signed-in person's own recipes.
 export const recipeService = {
-  async saveRecipe(
-    originalRecipe: Recipe,
-    modifiedRecipe: Recipe,
-    nutritionData: NutritionData
-  ) {
-    const { data: { user } } = await supabase.auth.getUser();
-    
-    if (!user) {
-      throw new Error('User must be logged in to save recipes');
-    }
-
-    const { data, error } = await supabase
-      .from('recipes')
-      .insert({
-        user_id: user.id,
-        title: originalRecipe.title,
-        original_ingredients: originalRecipe.ingredients,
-        original_instructions: originalRecipe.instructions,
-        modified_ingredients: modifiedRecipe.ingredients,
-        modified_instructions: modifiedRecipe.instructions,
-        nutrition_data: nutritionData,
-      })
-      .select()
-      .single();
-
-    if (error) {
-      throw error;
-    }
-
-    return data;
+  saveRecipe(original: Recipe, modified: Recipe, nutrition: NutritionData): Promise<SavedRecipe> {
+    return q(
+      api
+        .from("recipes")
+        .insert({
+          title: original.title.trim() || "Untitled recipe",
+          original_ingredients: original.ingredients,
+          original_instructions: original.instructions,
+          modified_ingredients: modified.ingredients,
+          modified_instructions: modified.instructions,
+          nutrition_data: nutrition,
+        })
+        .select()
+        .single(),
+    );
   },
 
-  async getRecipes() {
-    const { data: { user } } = await supabase.auth.getUser();
-    
-    if (!user) {
-      throw new Error('User must be logged in to view recipes');
-    }
-
-    const { data, error } = await supabase
-      .from('recipes')
-      .select('*')
-      .order('created_at', { ascending: false });
-
-    if (error) {
-      throw error;
-    }
-
-    return data;
+  getRecipes(): Promise<SavedRecipe[]> {
+    return q(api.from("recipes").select("*").order("created_at", { ascending: false }));
   },
 
-  async deleteRecipe(recipeId: string) {
-    const { data: { user } } = await supabase.auth.getUser();
-    
-    if (!user) {
-      throw new Error('User must be logged in to delete recipes');
-    }
-
-    const { error } = await supabase
-      .from('recipes')
-      .delete()
-      .eq('id', recipeId)
-      .eq('user_id', user.id);
-
-    if (error) {
-      throw error;
-    }
-  }
-}; 
+  async deleteRecipe(id: string): Promise<void> {
+    await q(api.from("recipes").delete().eq("id", id));
+  },
+};

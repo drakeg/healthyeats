@@ -1,33 +1,42 @@
-# React + TypeScript + Vite
+# HealthyRecipe Converter
 
-[![License](https://img.shields.io/github/license/drakeg/healthyeats)](https://github.com/drakeg/healthyeats/blob/main/LICENSE)
+[![License](https://img.shields.io/github/license/drakeg/healthyeats)](https://github.com/drakeg/healthyeats/blob/main/LICENSE) [![CI](https://github.com/drakeg/healthyeats/actions/workflows/ci.yml/badge.svg)](https://github.com/drakeg/healthyeats/actions/workflows/ci.yml)
 
+Paste a recipe, get a version with healthier swaps, and save it to your own recipe book. React, TypeScript and Vite, with a small server and any PostgreSQL 15+.
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+> The nutrition comparison still shows the same sample numbers for every recipe. It isn't calculated yet.
 
-Currently, two official plugins are available:
+## Run it
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type aware lint rules:
-
-- Configure the top-level `parserOptions` property like this:
-
-```js
-export default {
-  // other rules...
-  parserOptions: {
-    ecmaVersion: 'latest',
-    sourceType: 'module',
-    project: ['./tsconfig.json', './tsconfig.node.json'],
-    tsconfigRootDir: __dirname,
-  },
-}
+```bash
+npm ci
+cp .env.example .env.local   # point DATABASE_URL at an empty database
+npm run dev                  # site and API on http://localhost:5173
 ```
 
-- Replace `plugin:@typescript-eslint/recommended` to `plugin:@typescript-eslint/recommended-type-checked` or `plugin:@typescript-eslint/strict-type-checked`
-- Optionally add `plugin:@typescript-eslint/stylistic-type-checked`
-- Install [eslint-plugin-react](https://github.com/jsx-eslint/eslint-plugin-react) and add `plugin:react/recommended` & `plugin:react/jsx-runtime` to the `extends` list
+The tables are created on the first request. Open `/setup` to create the admin account.
+
+## Host it
+
+- **Vercel (free plan works):** import the repo, add `DATABASE_URL` (a free [Neon](https://neon.tech) database works), deploy, then open `/setup` **straight away**. Whoever gets there first is the admin.
+- **Any machine with Node 22+:** `npm ci && npm run build && DATABASE_URL=… npm start`.
+
+## Accounts
+
+Sign-in is this app's own code, from [madmallard-auth-starter](https://github.com/drakeg/madmallard-auth-starter): scrypt passwords, HttpOnly cookie sessions, attempt limits, and an admin area at `/admin`. No login company is involved. Set `SMTP_URL`, `MAIL_FROM` and `APP_URL` to confirm addresses and email password resets. Without them, make a one-time link:
+
+```bash
+DATABASE_URL=… npm run reset-link -- someone@example.com https://your-site.example
+```
+
+`server/`, `src/starter/`, `db/convert-supabase.sql` and the first two migrations come from the starter; keep app changes out of them. The one difference is in `server/migrate.js`, below. New tables go in a new file in `db/migrations/` and in `server.config.js`.
+
+### If you have an old Supabase database
+
+Accounts, passwords and recipes can move over in place. Back it up first (`pg_dump`), set `DATABASE_URL` to its *Transaction pooler* address plus `?sslmode=no-verify` and `CONVERT_SUPABASE_AUTH=yes`, then open `/api/health` once. It finishes completely or changes nothing. Remove `CONVERT_SUPABASE_AUTH` afterwards.
+
+## Test
+
+```bash
+TEST_DATABASE_URL=postgres://postgres:postgres@localhost/scratch npm test   # wipes that database
+```

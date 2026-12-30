@@ -23,12 +23,10 @@ interface Recipe {
 
 interface RecipeConverterProps {
   onSaveRecipe: (originalRecipe: Recipe, modifiedRecipe: Recipe) => void;
-  isPremiumUser: boolean;
 }
 
 const RecipeConverter: React.FC<RecipeConverterProps> = ({
   onSaveRecipe,
-  isPremiumUser = false,
 }) => {
   const [recipeText, setRecipeText] = useState("");
   const [recipeTitle, setRecipeTitle] = useState("");
@@ -307,7 +305,6 @@ const RecipeConverter: React.FC<RecipeConverterProps> = ({
               modifiedRecipe={modifiedRecipe}
               nutritionData={nutritionData}
               onSave={() => onSaveRecipe(originalRecipe, modifiedRecipe)}
-              isPremium={isPremiumUser}
             />
           )}
           <div className="flex justify-center">

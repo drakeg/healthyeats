@@ -1,19 +1,23 @@
-import { Suspense } from "react";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Home from "./components/home";
+import Privacy from "./components/Privacy";
+import RecipeBook from "./components/RecipeBook";
+import { Toaster } from "./components/ui/toaster";
+import { AuthProvider, RequireAuth, starterRoute, usePath } from "./starter";
 
-function App() {
-  return (
-    <BrowserRouter>
-      <Suspense fallback={<div className="flex items-center justify-center min-h-screen">
-        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-green-500"></div>
-      </div>}>
-        <Routes>
-          <Route path="/" element={<Home />} />
-        </Routes>
-      </Suspense>
-    </BrowserRouter>
-  );
+function Page() {
+  const path = usePath();
+  const page = starterRoute(path); // /signup /login /confirm /reset /setup /admin/*
+  if (page) return page;
+  if (path === "/recipes") return <RequireAuth><RecipeBook /></RequireAuth>;
+  if (path === "/privacy") return <Privacy />;
+  return <Home />;
 }
+
+const App = () => (
+  <AuthProvider>
+    <Page />
+    <Toaster />
+  </AuthProvider>
+);
 
 export default App;
