@@ -3,20 +3,11 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Save, Lock } from "lucide-react";
+import { Save } from "lucide-react";
 import NutritionPanel from "./NutritionPanel";
 import AuthDialog from "./AuthDialog";
+import { useAuth } from "@/starter";
 import { recipeService } from "@/services/recipeService";
 import { useToast } from "@/components/ui/use-toast";
 
@@ -60,7 +51,6 @@ interface ConversionResultsProps {
     };
   };
   onSave: () => void;
-  isPremium?: boolean;
 }
 
 const ConversionResults: React.FC<ConversionResultsProps> = ({
@@ -68,32 +58,16 @@ const ConversionResults: React.FC<ConversionResultsProps> = ({
   modifiedRecipe,
   nutritionData,
   onSave,
-  isPremium = false,
 }) => {
   const [activeTab, setActiveTab] = React.useState("comparison");
   const [showLoginDialog, setShowLoginDialog] = React.useState(false);
-  const [showPremiumDialog, setShowPremiumDialog] = React.useState(false);
-  const [isLoggedIn, setIsLoggedIn] = React.useState(false);
+  const { user } = useAuth();
   const [isSaving, setIsSaving] = React.useState(false);
   const { toast } = useToast();
 
   const handleSaveClick = () => {
-    if (!isLoggedIn) {
-      setShowLoginDialog(true);
-    } else if (!isPremium) {
-      setShowPremiumDialog(true);
-    } else {
-      saveRecipe();
-    }
-  };
-
-  const handleAuthSuccess = () => {
-    setIsLoggedIn(true);
-    if (isPremium) {
-      saveRecipe();
-    } else {
-      setShowPremiumDialog(true);
-    }
+    if (user) saveRecipe();
+    else setShowLoginDialog(true);
   };
 
   const saveRecipe = async () => {
@@ -133,7 +107,6 @@ const ConversionResults: React.FC<ConversionResultsProps> = ({
           >
             <Save size={16} />
             {isSaving ? "Saving..." : "Save Recipe"}
-            {!isPremium && <Lock size={14} className="ml-1" />}
           </Button>
         </div>
       </div>
@@ -207,24 +180,8 @@ const ConversionResults: React.FC<ConversionResultsProps> = ({
       <AuthDialog
         open={showLoginDialog}
         onOpenChange={setShowLoginDialog}
-        onAuthSuccess={handleAuthSuccess}
+        onAuthSuccess={saveRecipe}
       />
-
-      <AlertDialog open={showPremiumDialog} onOpenChange={setShowPremiumDialog}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Upgrade to Premium</AlertDialogTitle>
-            <AlertDialogDescription>
-              Saving recipes is a premium feature. Upgrade your account to
-              unlock your personal recipe book and more.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction>Upgrade Now</AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
     </div>
   );
 };

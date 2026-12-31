@@ -1,17 +1,13 @@
-import React, { useState } from "react";
-import { Link } from "react-router-dom";
+import { useEffect } from "react";
+import { Link, recordView, useAuth } from "@/starter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import RecipeConverter from "./RecipeConverter";
 import { motion } from "framer-motion";
 
 const Home = () => {
-  const [isPremiumUser, setIsPremiumUser] = useState(false);
-
-  const handleSaveRecipe = (originalRecipe: any, modifiedRecipe: any) => {
-    // Handle saving the recipe
-    console.log('Saving recipe:', { originalRecipe, modifiedRecipe });
-  };
+  const { user, signOut } = useAuth();
+  useEffect(() => recordView("/"), []);
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-gray-50 to-gray-100">
@@ -35,12 +31,17 @@ const Home = () => {
             </h1>
           </div>
           <div className="flex space-x-4">
-            <Button variant="ghost" size="sm">
-              Login
-            </Button>
-            <Button variant="default" size="sm">
-              Sign Up
-            </Button>
+            {user ? (
+              <>
+                <Button asChild variant="ghost" size="sm"><Link to="/recipes">My recipes</Link></Button>
+                <Button variant="outline" size="sm" onClick={signOut}>Sign out</Button>
+              </>
+            ) : (
+              <>
+                <Button asChild variant="ghost" size="sm"><Link to="/login">Login</Link></Button>
+                <Button asChild variant="default" size="sm"><Link to="/signup">Sign Up</Link></Button>
+              </>
+            )}
           </div>
         </div>
       </header>
@@ -106,7 +107,7 @@ const Home = () => {
                     Save Your Recipes
                   </h3>
                   <p className="text-sm text-gray-600">
-                    Premium users can build a recipe book
+                    Build your own recipe book
                   </p>
                 </div>
               </CardContent>
@@ -122,8 +123,7 @@ const Home = () => {
             Convert Your Recipe
           </h2>
           <RecipeConverter 
-            onSaveRecipe={handleSaveRecipe}
-            isPremiumUser={isPremiumUser}
+            onSaveRecipe={() => {}}
           />
         </div>
       </section>
@@ -140,20 +140,9 @@ const Home = () => {
                 Eat better, feel better.
               </p>
             </div>
-            <div className="flex space-x-6">
-              <Link to="#" className="text-sm text-gray-300 hover:text-white">
-                About
-              </Link>
-              <Link to="#" className="text-sm text-gray-300 hover:text-white">
-                Pricing
-              </Link>
-              <Link to="#" className="text-sm text-gray-300 hover:text-white">
-                Contact
-              </Link>
-              <Link to="#" className="text-sm text-gray-300 hover:text-white">
-                Privacy
-              </Link>
-            </div>
+            <Link to="/privacy" className="text-sm text-gray-300 hover:text-white">
+              Privacy
+            </Link>
           </div>
           <div className="mt-8 pt-6 border-t border-gray-700 text-center text-sm text-gray-400">
             &copy; {new Date().getFullYear()} HealthyRecipe Converter. All

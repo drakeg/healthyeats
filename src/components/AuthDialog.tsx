@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import { createClient } from "@supabase/supabase-js";
+import { auth } from "@/starter/client";
 import {
   Dialog,
   DialogContent,
@@ -23,19 +23,14 @@ import {
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
-// Initialize Supabase client
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
-const supabase = createClient(supabaseUrl, supabaseAnonKey);
-
 const loginSchema = z.object({
   email: z.string().email("Invalid email address"),
-  password: z.string().min(6, "Password must be at least 6 characters"),
+  password: z.string().min(1, "Enter your password"),
 });
 
 const registerSchema = z.object({
   email: z.string().email("Invalid email address"),
-  password: z.string().min(6, "Password must be at least 6 characters"),
+  password: z.string().min(8, "Password must be at least 8 characters"),
   confirmPassword: z.string(),
 }).refine((data) => data.password === data.confirmPassword, {
   message: "Passwords don't match",
@@ -69,36 +64,23 @@ const AuthDialog = ({ open, onOpenChange, onAuthSuccess }: AuthDialogProps) => {
     },
   });
 
+  const finish = () => {
+    setError(null);
+    onAuthSuccess();
+    onOpenChange(false);
+  };
+
   const onLogin = async (values: z.infer<typeof loginSchema>) => {
-    try {
-      const { error } = await supabase.auth.signInWithPassword({
-        email: values.email,
-        password: values.password,
-      });
-
-      if (error) throw error;
-
-      onAuthSuccess();
-      onOpenChange(false);
-    } catch (error) {
-      setError(error instanceof Error ? error.message : "An error occurred");
-    }
+    const { error } = await auth.signIn(values.email, values.password);
+    if (error) setError(error.message);
+    else finish();
   };
 
   const onRegister = async (values: z.infer<typeof registerSchema>) => {
-    try {
-      const { error } = await supabase.auth.signUp({
-        email: values.email,
-        password: values.password,
-      });
-
-      if (error) throw error;
-
-      onAuthSuccess();
-      onOpenChange(false);
-    } catch (error) {
-      setError(error instanceof Error ? error.message : "An error occurred");
-    }
+    const { data, error } = await auth.signUp({ email: values.email, password: values.password });
+    if (error) setError(error.message);
+    else if (data.user) finish();
+    else setError("Check your email for a link to confirm your account, then sign in here to save.");
   };
 
   return (
@@ -112,7 +94,7 @@ const AuthDialog = ({ open, onOpenChange, onAuthSuccess }: AuthDialogProps) => {
           </DialogDescription>
         </DialogHeader>
 
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+        <Tabs value={activeTab} onValueChange={(tab) => { setActiveTab(tab); setError(null); }} className="w-full">
           <TabsList className="grid w-full grid-cols-2">
             <TabsTrigger value="login">Login</TabsTrigger>
             <TabsTrigger value="register">Register</TabsTrigger>
@@ -147,7 +129,7 @@ const AuthDialog = ({ open, onOpenChange, onAuthSuccess }: AuthDialogProps) => {
                     </FormItem>
                   )}
                 />
-                {error && <p className="text-sm text-red-500">{error}</p>}
+                {error && <p role="alert" className="text-sm text-red-500">{error}</p>}
                 <Button type="submit" className="w-full">Sign In</Button>
               </form>
             </Form>
@@ -195,7 +177,7 @@ const AuthDialog = ({ open, onOpenChange, onAuthSuccess }: AuthDialogProps) => {
                     </FormItem>
                   )}
                 />
-                {error && <p className="text-sm text-red-500">{error}</p>}
+                {error && <p role="alert" className="text-sm text-red-500">{error}</p>}
                 <Button type="submit" className="w-full">Create Account</Button>
               </form>
             </Form>
