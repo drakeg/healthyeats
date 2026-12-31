@@ -1,6 +1,7 @@
 # HealthyRecipe Converter
 
-[![License](https://img.shields.io/github/license/drakeg/healthyeats)](https://github.com/drakeg/healthyeats/blob/main/LICENSE) [![CI](https://github.com/drakeg/healthyeats/actions/workflows/ci.yml/badge.svg)](https://github.com/drakeg/healthyeats/actions/workflows/ci.yml)
+[![Node.js](https://img.shields.io/badge/Node.js-%E2%89%A522-339933?logo=nodedotjs&logoColor=white)](https://nodejs.org/) [![React](https://img.shields.io/badge/React-18-149ECA?logo=react&logoColor=white)](https://react.dev/) [![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/) [![Vite](https://img.shields.io/badge/Vite-6-646CFF?logo=vite&logoColor=white)](https://vite.dev/) [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-supported-4169E1?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
+[![CI](https://github.com/drakeg/healthyeats/actions/workflows/ci.yml/badge.svg)](https://github.com/drakeg/healthyeats/actions/workflows/ci.yml) [![License](https://img.shields.io/github/license/drakeg/healthyeats)](https://github.com/drakeg/healthyeats/blob/main/LICENSE) [![Issues](https://img.shields.io/github/issues/drakeg/healthyeats)](https://github.com/drakeg/healthyeats/issues) [![PRs](https://img.shields.io/github/issues-pr/drakeg/healthyeats)](https://github.com/drakeg/healthyeats/pulls)
 
 Paste a recipe, get a version with healthier swaps, and save it to your own recipe book. React, TypeScript and Vite, with a small server and any PostgreSQL 15+.
 
