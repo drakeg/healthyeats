@@ -46,7 +46,7 @@
     "cmdk": "^1.0.0",
     "date-fns": "^4.0.0",
     "embla-carousel-react": "^8.1.5",
-    "motion": "^11.18.2",
+    "motion": "^15.0.0",
     "lucide-react": "^1.0.0",
     "nodemailer": "^11.4.1",
     "pg": "^8.23.1",
