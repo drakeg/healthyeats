@@ -51,7 +51,7 @@ export const DatePicker = {
           </Button>
         </PopoverTrigger>
         <PopoverContent className="w-auto p-0" align="start">
-          <Calendar mode="single" initialFocus />
+          <Calendar mode="single" autoFocus />
         </PopoverContent>
       </Popover>
     );
@@ -94,7 +94,7 @@ export const DatePickerRange = {
           </PopoverTrigger>
           <PopoverContent className="w-auto p-0" align="start">
             <Calendar
-              initialFocus
+              autoFocus
               mode="range"
               defaultMonth={date?.from}
               selected={date}
@@ -147,7 +147,7 @@ export const DatePickerWithPresets = {
           </Select>
           <div className="rounded-md border">
             <Calendar
-              initialFocus
+              autoFocus
               mode="single"
               defaultMonth={date}
               selected={date}

@@ -2,7 +2,6 @@
 import {
   Cloud,
   CreditCard,
-  Github,
   Keyboard,
   LifeBuoy,
   LogOut,
@@ -16,6 +15,7 @@ import {
   Users,
 } from "lucide-react";
 
+import { GitHubLogoIcon } from "@radix-ui/react-icons";
 import { Button } from "../components/ui/button";
 import {
   DropdownMenu,
@@ -108,7 +108,7 @@ export const Base = {
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
         <DropdownMenuItem>
-          <Github className="mr-2 h-4 w-4" />
+          <GitHubLogoIcon className="mr-2 h-4 w-4" />
           <span>GitHub</span>
         </DropdownMenuItem>
         <DropdownMenuItem>
